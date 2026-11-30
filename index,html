@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kompilasi TOR &amp; RAB TA 2028 – Kejaksaan Negeri Kepulauan Sula</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Tinos', 'Times New Roman', 'serif'],
+          },
+          colors: {
+            kejaksaan: {
+              dark: '#133b2b',
+              mid: '#1b513b',
+              light: '#276b50',
+              gold: '#b8860b',
+              goldLight: '#d4a017',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Pengaturan tampilan layar & pencetakan A4 resmi */
+    body {
+      background-color: #eef2f5;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Styling khusus dokumen dinas kertas A4 */
+    .a4-sheet {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 36px 44px;
+      margin-bottom: 28px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      font-family: 'Tinos', 'Times New Roman', serif;
+      color: #000000;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .a4-sheet.excluded {
+      display: none;
+    }
+
+    /* Sembunyikan lembar TOR & RAB di layar secara default agar halaman lebih ringkas */
+    .a4-sheet:not(.preview-visible) {
+      display: none;
+    }
+
+    .kop-surat {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 3px double #000000;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .kop-text {
+      flex: 1;
+      text-align: center;
+    }
+
+    .doc-heading {
+      text-align: center;
+      font-weight: 700;
+      font-size: 14.5px;
+      text-transform: uppercase;
+      margin: 10px 0 14px;
+      line-height: 1.35;
+    }
+
+    .meta-grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+    }
+
+    .meta-grid td {
+      padding: 2.5px 4px;
+      vertical-align: top;
+    }
+
+    .meta-grid td:first-child {
+      width: 225px;
+    }
+
+    .meta-grid td:nth-child(2) {
+      width: 16px;
+      text-align: center;
+    }
+
+    .formal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+      font-size: 12.5px;
+    }
+
+    .formal-table th,
+    .formal-table td {
+      border: 1px solid #000000;
+      padding: 5px 7px;
+      vertical-align: top;
+    }
+
+    .formal-table th {
+      background-color: #e2e8f0;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .row-out td {
+      background-color: #dbeafe;
+      font-weight: 700;
+    }
+
+    .row-sub td {
+      background-color: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .row-akun td {
+      background-color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .row-fixed td {
+      background-color: #fef9c3;
+    }
+
+    .badge-koreksi {
+      display: inline-block;
+      font-family: 'Inter', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      padding: 0 5px;
+      border-radius: 4px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .rab-section-break {
+      border-top: 2px dashed #94a3b8;
+      margin-top: 28px;
+      padding-top: 22px;
+    }
+
+    .ttd-container {
+      margin-top: 22px;
+      display: flex;
+      justify-content: flex-end;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .ttd-block {
+      width: 310px;
+      text-align: center;
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+
+    .ttd-spacer {
+      height: 68px;
+    }
+
+    /* Aturan Cetak PDF A4 Bersih & Siap Tanda Tangan */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 1.5cm 1.5cm 1.5cm 1.8cm;
+      }
+
+      body {
+        background: #ffffff !important;
+      }
+
+      .a4-sheet.excluded {
+        display: none;
+      }
+
+      /* Saat mencetak, hanya elemen yang ditandai .print-target yang tampil */
+      body.printing-single-doc .no-print,
+      body.printing-single-doc .summary-panel,
+      body.printing-single-doc .a4-sheet:not(.print-target) {
+        display: none !important;
+      }
+
+      body.printing-single-doc .main-wrapper {
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      body.printing-single-doc .a4-sheet.print-target {
+        display: block !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 11.5pt !important;
+      }
+
+      /* Mode cetak khusus hanya bagian TOR atau hanya bagian RAB dalam Kode Output terpilih */
+      body.printing-only-tor .print-target .rab-section-break,
+      body.printing-only-rab .print-target .tor-section {
+        display: none !important;
+      }
+
+      body.printing-only-rab .print-target .rab-section-break {
+        border-top: none !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        page-break-before: auto !important;
+        break-before: auto !important;
+      }
+
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .rab-section-break {
+        border-top: none !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        page-break-before: always;
+        break-before: page;
+      }
+
+      .row-fixed td {
+        background-color: transparent !important;
+      }
+
+      .badge-koreksi {
+        display: none !important;
+      }
+
+      tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans">
+
+  <!-- HEADER / TOOLBAR INTERAKTIF (TERSEMBUNYI SAAT CETAK PDF) -->
+  <header class="no-print sticky top-0 z-50 bg-kejaksaan-dark text-white shadow-lg border-b border-kejaksaan-gold/40">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <!-- Lambang Tri Krama Adhyaksa (SVG Inline) -->
+        <div class="w-10 h-10 rounded-lg bg-white/10 border border-kejaksaan-gold/60 flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 6L34.5 13H29.5L32 6Z" fill="#facc15"/>
+            <path d="M16 10L18.5 16H13.5L16 10Z" fill="#facc15"/>
+            <path d="M48 10L50.5 16H45.5L48 10Z" fill="#facc15"/>
+            <rect x="30.5" y="16" width="3" height="32" rx="1" fill="#facc15"/>
+            <rect x="26" y="38" width="12" height="2.5" rx="1" fill="#facc15"/>
+            <path d="M18 23H46" stroke="#facc15" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M18 23L14 32H22L18 23Z" stroke="#facc15" stroke-width="1.8" fill="#facc15" fill-opacity="0.25"/>
+            <path d="M46 23L42 32H50L46 23Z" stroke="#facc15" stroke-width="1.8" fill="#facc15" fill-opacity="0.25"/>
+            <path d="M12 50C20 56 44 56 52 50" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-snug">
+            TOR &amp; RAB Tahun Anggaran 2028 – Kejaksaan Negeri Kepulauan Sula
+          </h1>
+          <p class="text-xs text-emerald-100/85">
+            Hasil Audit &amp; Koreksi Hitung • Lengkap TOR + RAB + Blok Tanda Tangan (7 Dokumen)
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="main-wrapper max-w-6xl mx-auto px-4 py-6">
+
+    <!-- DASHBOARD RINGKASAN REKAPITULASI ANGGARAN -->
+    <section class="summary-panel bg-white rounded-xl border border-slate-300 shadow-sm p-5 sm:p-6 mb-7">
+      <!-- Banner Utama Bertema Hijau Tua Institusi Kejaksaan + Aksen Emas -->
+      <div class="rounded-xl bg-gradient-to-r from-kejaksaan-dark via-kejaksaan-mid to-kejaksaan-dark text-white p-5 sm:p-6 mb-5 border-l-4 border-kejaksaan-gold shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-300">
+              <span>Rekapitulasi Pagu Anggaran Terkoreksi TA 2028</span>
+            </div>
+            <div id="grandTotalDisplay" class="text-2xl sm:text-4xl font-extrabold tabular-nums tracking-tight text-white">
+              Rp 21.225.814.600
+            </div>
+            <p id="grandTerbilangDisplay" class="text-xs sm:text-sm italic text-emerald-100">
+              Terbilang: Dua Puluh Satu Miliar Dua Ratus Dua Puluh Lima Juta Delapan Ratus Empat Belas Ribu Enam Ratus Rupiah
+            </p>
+          </div>
+          <div class="bg-black/20 border border-white/15 rounded-lg px-4 py-3 text-xs sm:text-sm space-y-1 shrink-0">
+            <div class="font-bold text-amber-300" id="activeDocCounter">7 dari 7 Dokumen Disertakan</div>
+            <div class="text-emerald-100">Satker: Kejaksaan Negeri Kepulauan Sula</div>
+            <div class="text-emerald-200/80 text-xs">Kode KPPN: 062 - Ternate</div>
+          </div>
+        </div>
+
+        <!-- Stacked Progress Bar Proporsi Anggaran -->
+        <div class="mt-5">
+          <div class="flex justify-between text-[11px] text-emerald-100/90 mb-1.5">
+            <span>Proporsi Distribusi Anggaran per Keluaran (Output)</span>
+            <span>100% Pagu Aktif</span>
+          </div>
+          <div id="proportionBar" class="w-full h-3 rounded-full bg-white/15 overflow-hidden flex"></div>
+          <div id="proportionLegend" class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-emerald-100/90"></div>
+        </div>
+      </div>
+
+      <!-- Tabel Ringkasan Rekapitulasi per Kode Output -->
+      <div class="overflow-x-auto rounded-lg border border-slate-200">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="no-print py-2.5 px-3 text-center w-12">Pilih</th>
+              <th class="py-2.5 px-2.5 text-center w-12">No</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Kode Output</th>
+              <th class="py-2.5 px-3">Uraian Keluaran (TOR &amp; RAB)</th>
+              <th class="py-2.5 px-3 whitespace-nowrap">Status Hasil Audit</th>
+              <th class="py-2.5 px-3 text-right whitespace-nowrap">Jumlah (Rp)</th>
+              <th class="no-print py-2.5 px-3 text-center whitespace-nowrap">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- WADAH DOKUMEN LENGKAP TOR + RAB PER KODE OUTPUT -->
+    <section id="documentsContainer" class="space-y-6"></section>
+  </main>
+
+  <!-- Notifikasi Toast Ringkas -->
+  <div id="toastMsg" class="no-print fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white text-xs font-semibold px-4 py-3 shadow-xl border border-slate-700"></div>
+
+  <!-- Modal Verifikasi Kredensial Sebelum Cetak -->
+  <div id="pdfAuthModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="pdfAuthTitle">
+    <div class="bg-white text-slate-800 w-full max-w-md rounded-xl border border-slate-300 shadow-2xl overflow-hidden">
+      <div class="bg-kejaksaan-dark text-white px-5 py-4 flex items-center justify-between border-b border-kejaksaan-gold/40">
+        <div>
+          <h2 id="pdfAuthTitle" class="text-sm sm:text-base font-bold">Verifikasi Cetak</h2>
+          <p id="pdfAuthTargetInfo" class="text-xs text-emerald-100/85 mt-0.5">Masukkan kredensial untuk melanjutkan pencetakan</p>
+        </div>
+        <button type="button" onclick="closePdfAuthModal()" aria-label="Tutup modal"
+          class="text-emerald-100 hover:text-white text-lg leading-none px-2 py-1 rounded cursor-pointer">&times;</button>
+      </div>
+
+      <form id="pdfAuthForm" onsubmit="submitPdfAuth(event)" class="p-5 space-y-4">
+        <div>
+          <label for="pdfUsernameInput" class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+          <input id="pdfUsernameInput" type="text" autocomplete="username" required
+            placeholder="Masukkan username"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kejaksaan-dark focus:border-kejaksaan-dark" />
+        </div>
+
+        <div>
+          <label for="pdfPasswordInput" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="pdfPasswordInput" type="password" autocomplete="current-password" required
+            placeholder="Masukkan password"
+            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-kejaksaan-dark focus:border-kejaksaan-dark" />
+        </div>
+
+        <p id="pdfAuthError" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+          Username atau password salah. Silakan periksa kembali.
+        </p>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closePdfAuthModal()"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">
+            Batal
+          </button>
+          <button type="submit"
+            class="px-4 py-2 rounded-lg text-xs font-bold bg-kejaksaan-gold hover:bg-kejaksaan-goldLight text-white shadow-sm cursor-pointer">
+            Verifikasi &amp; Lanjutkan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pilihan Format Cetak: PDF atau WORD -->
+  <div id="printFormatModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="printFormatTitle">
+    <div class="bg-white text-slate-800 w-full max-w-md rounded-xl border border-slate-300 shadow-2xl overflow-hidden">
+      <div class="bg-kejaksaan-dark text-white px-5 py-4 flex items-center justify-between border-b border-kejaksaan-gold/40">
+        <div>
+          <h2 id="printFormatTitle" class="text-sm sm:text-base font-bold">Pilih Format Cetak</h2>
+          <p id="printFormatTargetInfo" class="text-xs text-emerald-100/85 mt-0.5">Pilih format dokumen yang ingin dicetak atau diunduh</p>
+        </div>
+        <button type="button" onclick="closePrintFormatModal()" aria-label="Tutup modal pilihan format"
+          class="text-emerald-100 hover:text-white text-lg leading-none px-2 py-1 rounded cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 space-y-3">
+        <button type="button" onclick="choosePrintFormat('pdf')"
+          class="w-full text-left p-4 rounded-xl border border-slate-300 hover:border-kejaksaan-dark hover:bg-emerald-50/60 transition flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold text-slate-900">Cetak PDF</div>
+            <div class="text-xs text-slate-600 mt-0.5">Buka dialog cetak browser untuk menyimpan atau mencetak sebagai PDF</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 border border-rose-200 text-xs font-extrabold shrink-0">PDF</span>
+        </button>
+
+        <button type="button" onclick="choosePrintFormat('word')"
+          class="w-full text-left p-4 rounded-xl border border-slate-300 hover:border-blue-700 hover:bg-blue-50/60 transition flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold text-slate-900">Cetak WORD (.doc)</div>
+            <div class="text-xs text-slate-600 mt-0.5">Unduh dokumen siap buka di Microsoft Word sesuai cakupan yang dipilih</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 border border-blue-200 text-xs font-extrabold shrink-0">WORD</span>
+        </button>
+
+        <div class="flex items-center justify-end pt-2 border-t border-slate-100">
+          <button type="button" onclick="closePrintFormatModal()"
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">
+            Batal
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Fungsi Terbilang Bahasa Indonesia Otomatis
+    function terbilang(angka) {
+      angka = Math.floor(Math.abs(angka));
+      if (angka === 0) return "Nol";
+      const satuan = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
+      function konversi(n) {
+        if (n < 12) return satuan[n];
+        if (n < 20) return konversi(n - 10) + " Belas";
+        if (n < 100) return konversi(Math.floor(n / 10)) + " Puluh" + (n % 10 ? " " + konversi(n % 10) : "");
+        if (n < 200) return "Seratus" + (n % 100 ? " " + konversi(n % 100) : "");
+        if (n < 1000) return konversi(Math.floor(n / 100)) + " Ratus" + (n % 100 ? " " + konversi(n % 100) : "");
+        if (n < 2000) return "Seribu" + (n % 1000 ? " " + konversi(n % 1000) : "");
+        if (n < 1000000) return konversi(Math.floor(n / 1000)) + " Ribu" + (n % 1000 ? " " + konversi(n % 1000) : "");
+        if (n < 1000000000) return konversi(Math.floor(n / 1000000)) + " Juta" + (n % 1000000 ? " " + konversi(n % 1000000) : "");
+        if (n < 1000000000000) return konversi(Math.floor(n / 1000000000)) + " Miliar" + (n % 1000000000 ? " " + konversi(n % 1000000000) : "");
+        return konversi(Math.floor(n / 1000000000000)) + " Triliun" + (n % 1000000000000 ? " " + konversi(n % 1000000000000) : "");
+      }
+      return konversi(angka).replace(/\s+/g, " ").trim();
+    }
+
+    const DASAR_HUKUM = "Pelaksanaan kegiatan ini berdasarkan Undang-Undang Nomor 11 Tahun 2021 tentang Perubahan atas Undang-Undang Nomor 16 Tahun 2004 tentang Kejaksaan Republik Indonesia dan Peraturan Kejaksaan Republik Indonesia Nomor 3 Tahun 2024 tentang Perubahan Keempat atas Peraturan Jaksa Agung Nomor PER-006/A/JA/07/2017 tentang Organisasi dan Tata Kerja Kejaksaan Republik Indonesia.";
+    const GAMBARAN_UMUM_SATKER = "Satuan Kerja Kejaksaan Negeri Kepulauan Sula merupakan Satuan Kerja yang dibentuk berdasarkan Keputusan Presiden Nomor 02 Tahun 2008 tanggal 26 Januari 2008 tentang Pembentukan Kejaksaan Negeri Sanana, Kejaksaan Negeri Pangkalan Balai, Kejaksaan Negeri Mamasa, dan Kejaksaan Negeri Belopang.";
+
+    // Data Lengkap 7 Dokumen TOR & RAB TA 2028 yang Sudah Dibenarkan Hitungannya
+    const DOCUMENTS = [
+      {
+        id: "perkantoran",
+        active: true,
+        previewVisible: false,
+        collapsed: false,
+        color: "#133b2b",
+        kode: "1090.EBA.994",
+        judul: "Layanan Perkantoran",
+        metodeShort: "Swakelola",
+        program: "Dukungan Manajemen",
+        outcome: "Meningkatnya Kualitas Dukungan Manajemen Jaksa Agung Muda, Kejaksaan Tinggi, Kejaksaan Negeri dan Cabang Kejaksaan Negeri",
+        kegiatan: "1090.EBA.994 (Layanan Perkantoran)",
+        ikk: "Terpenuhinya Layanan Perkantoran",
+        jenisOutput: "1. 1090.EBA.994.001 (Gaji dan Tunjangan)<br>2. 1090.EBA.994.002 (Operasional dan Pemeliharaan Kantor)",
+        volTor: "1.0 (satu)",
+        satTor: "Layanan",
+        volRab: "1 (Satu)",
+        satRab: "Unit, Layanan",
+        gambaran: GAMBARAN_UMUM_SATKER + " Dalam rangka menunjang peningkatan kinerja aparatur Kejaksaan khususnya di Kejaksaan Negeri Kepulauan Sula dan guna mendukung pelaksanaan tugas dan fungsi Kejaksaan sehari – hari serta sehubungan dengan Peningkatan Kualitas Dukungan Manajemen Kejaksaan Negeri, maka Kejaksaan Negeri Kepulauan Sula perlu mengadakan kegiatan Layanan Perkantoran berupa pembayaran gaji dan tunjangan pegawai serta operasional dan pemeliharaan kantor.",
+        penerima: "Para Pejabat dan Pegawai di lingkungan Kejaksaan Negeri Kepulauan Sula.",
+        metode: "Metode pelaksanaan kegiatan ini dilaksanakan secara Swakelola oleh pihak Kejaksaan Negeri Kepulauan Sula setiap bulannya.",
+        jadwal: [
+          { nama: "Layanan Perkantoran", bln: [0,0,0,0,0,0,0,0,0,0,0,0] },
+          { nama: "Gaji dan Tunjangan", bln: [1,1,1,1,1,1,1,1,1,1,1,1] },
+          { nama: "Operasional dan Pemeliharaan Kantor", bln: [1,1,1,1,1,1,1,1,1,1,1,1] }
+        ],
+        kurun: "Untuk pelaksanaan kegiatan ini dilakukan setiap bulan selama 1 tahun Anggaran 2028.",
+        total: 15351102300,
+        statusBadge: "Dibenarkan (+Rp 82.500.000)",
+        statusClass: "bg-amber-100 text-amber-900 border-amber-300",
+        rabRows: [
+          ["out", "1090.EBA.994", "Layanan perkantoran", "1.0", "Layanan", "", 15351102300, true],
+          ["sub", "001", "Gaji dan Tunjangan", "", "", "", 12851812300, false],
+          ["akun", "A", "Pembayaran gaji dan tunjangan", "", "", "", 12851812300, false],
+          ["akun", "511111", "Belanja Gaji Pokok PNS (KPPN.062-Ternate)", "", "", "", 3436518400, false],
+          ["item", "", "- Belanja Gaji Pokok PNS", "12.0", "Bulan", "245.465.600", 2945587200, false],
+          ["item", "", "- Belanja Gaji Pokok PNS (gaji ke 13)", "1.0", "Bulan", "245.465.600", 245465600, false],
+          ["item", "", "- Belanja Gaji Pokok PNS (gaji ke 14)", "1.0", "Bulan", "245.465.600", 245465600, false],
+          ["akun", "511119", "Belanja Pembulatan Gaji PNS (KPPN.062-Ternate)", "", "", "", 700000, false],
+          ["item", "", "- Belanja Pembulatan Gaji PNS", "12.0", "Bulan", "50.000", 600000, false],
+          ["item", "", "- Belanja Pembulatan Gaji PNS (gaji ke 13)", "1.0", "Bulan", "50.000", 50000, false],
+          ["item", "", "- Belanja Pembulatan Gaji PNS (gaji ke 14)", "1.0", "Bulan", "50.000", 50000, false],
+          ["akun", "511121", "Belanja Tunj. Suami/Istri PNS (KPPN.062-Ternate)", "", "", "", 102200000, false],
+          ["item", "", "- Belanja Tunj. Suami/Istri PNS", "12.0", "Bulan", "7.300.000", 87600000, false],
+          ["item", "", "- Belanja Tunj. Suami/Istri PNS (gaji ke 13)", "1.0", "Bulan", "7.300.000", 7300000, false],
+          ["item", "", "- Belanja Tunj. Suami/Istri PNS (gaji ke 14)", "1.0", "Bulan", "7.300.000", 7300000, false],
+          ["akun", "511122", "Belanja Tunj. Anak PNS (KPPN.062-Ternate)", "", "", "", 44800000, false],
+          ["item", "", "- Belanja Tunj.Anak PNS", "12.0", "Bulan", "3.200.000", 38400000, false],
+          ["item", "", "- Belanja Tunj. Anak PNS (gaji ke 13)", "1.0", "Bulan", "3.200.000", 3200000, false],
+          ["item", "", "- Belanja Tunj. Anak PNS (gaji ke 14)", "1.0", "Bulan", "3.200.000", 3200000, false],
+          ["akun", "511123", "Belanja Tunj. Struktural PNS (KPPN.062-Ternate)", "", "", "", 28000000, false],
+          ["item", "", "- Belanja Tunjangan Struktural PNS", "12.0", "Bulan", "2.000.000", 24000000, false],
+          ["item", "", "- Belanja Tunjangan Struktural PNS (gaji ke 13)", "1.0", "Bulan", "2.000.000", 2000000, false],
+          ["item", "", "- Belanja Tunjangan Struktural PNS (gaji ke 14)", "1.0", "Bulan", "2.000.000", 2000000, false],
+          ["akun", "511124", "Belanja Tunj. Fungsional PNS (KPPN.062-Ternate)", "", "", "", 2822400000, false],
+          ["item", "", "- Belanja Tunj. Fungsional PNS", "14.0", "Bulan", "201.600.000", 2822400000, false],
+          ["akun", "511125", "Belanja Tunj. PPh PNS (KPPN.062-Ternate)", "", "", "", 49000000, false],
+          ["item", "", "- Belanja Tunj. PPh PNS", "12.0", "Bulan", "3.500.000", 42000000, false],
+          ["item", "", "- Belanja Tunj. PPh PNS (gaji ke 13)", "1.0", "Bulan", "3.500.000", 3500000, false],
+          ["item", "", "- Belanja Tunj. PPh PNS (gaji ke 14)", "1.0", "Bulan", "3.500.000", 3500000, false],
+          ["akun", "511126", "Belanja Tunj. Beras PNS (KPPN.062-Ternate)", "", "", "", 308000000, false],
+          ["item", "", "- Belanja Tunj Beras PNS", "14.0", "Bulan", "22.000.000", 308000000, false],
+          ["akun", "511129", "Belanja Uang Makan PNS (KPPN.062-Ternate)", "", "", "", 759818400, false],
+          ["item", "", "- Belanja Uang Makan PNS", "12.0", "Bulan", "63.318.200", 759818400, false],
+          ["akun", "511151", "Belanja Tunjangan Umum PNS (KPPN.062-Ternate)", "", "", "", 67340000, false],
+          ["item", "", "- Belanja Tunjangan Umum PNS", "12.0", "Bulan", "4.810.000", 57720000, false],
+          ["item", "", "- Belanja Tunjangan Umum PNS (gaji ke 13)", "1.0", "Bulan", "4.810.000", 4810000, false],
+          ["item", "", "- Belanja Tunjangan Umum PNS (gaji ke 14)", "1.0", "Bulan", "4.810.000", 4810000, false],
+          ["akun", "512411", "Belanja Pegawai (Tunjangan Khusus/Kegiatan/Kinerja) (KPPN.062-Ternate)", "", "", "", 5233035500, false],
+          ["item", "", "- Belanja Pegawai (Tunjangan Kinerja/Kegiatan/Remunerasi)", "14.0", "Bulan", "373.788.250", 5233035500, false],
+
+          ["sub", "002", "Operasional dan Pemeliharaan Kantor (Dikoreksi dari 2.416.790.000)", "", "", "", 2499290000, true],
+          ["akun", "B", "KEBUTUHAN SEHARI-HARI PERKANTORAN (Dikoreksi dari 1.284.100.000)", "", "", "", 1291600000, true],
+          ["akun", "521111", "Belanja Keperluan Perkantoran (Dikoreksi dari 1.254.100.000)", "", "", "", 1261600000, true],
+          ["item", "", "- Biaya Jahit Pakaian Dinas PDH [35 ORG x 2 STL]", "120.0", "Ost", "500.000", 60000000, false],
+          ["item", "", "- Biaya Jahit PDUB [62 ORG x 1 STEL]", "62.0", "Ost", "800.000", 49600000, false],
+          ["item", "", "- Pengemudi / Sopir [1 ORG x 13 BLN]", "13.0", "OB", "4.000.000", 52000000, false],
+          ["item", "", "- Biaya Petugas Pramubakti/Petugas Kebersihan [13 ORG x 13 BLN]", "169.0", "OB", "4.000.000", 676000000, false],
+          ["item", "", "- Biaya Petugas Satpam [6 ORG x 13 BLN]", "78.0", "OB", "4.000.000", 312000000, false],
+          ["item", "", "- Pengadaan Pakaian Dinas Sopir [1 ORG x 1 STEL]", "1.0", "OK", "750.000", 750000, false],
+          ["item", "", "- Pengadaan Pakaian Dinas Petugas Pramubakti/Petugas Kebersihan [9 ORG x 1 STEL]", "9.0", "OK", "750.000", 6750000, false],
+          ["item", "", "- Pengadaan Pakaian Dinas Satpam [6 ORG x 1 STEL]", "6.0", "OK", "750.000", 4500000, false],
+          ["item", "", "- keperluan Sehari-hari Perkantoran kurang 75 Pegawai (Maluku Utara)", "1.0", "STKR", "100.000.000", 100000000, false],
+          ["akun", "521811", "Belanja Barang Persediaan Barang Konsumsi", "", "", "", 30000000, false],
+          ["item", "", "- Belanja Pengadaan ATK", "12.0", "OB", "2.500.000", 30000000, false],
+
+          ["akun", "C", "LANGGANAN DAYA DAN JASA (Dikoreksi dari 159.000.000)", "", "", "", 225000000, true],
+          ["akun", "521114", "Belanja Pengiriman Surat Dinas Pos Pusat", "", "", "", 15000000, false],
+          ["item", "", "- Biaya Pengiriman Surat Dinas/Pos", "12.0", "Bulan", "1.250.000", 15000000, false],
+          ["akun", "522111", "Belanja Langganan Listrik (Dikoreksi dari 114.000.000)", "", "", "", 180000000, true],
+          ["item", "", "- Belanja Langganan Listrik", "12.0", "Bulan", "15.000.000", 180000000, true],
+          ["akun", "522112", "Belanja Langganan Internet", "", "", "", 30000000, false],
+          ["item", "", "- Belanja Langganan Internet", "12.0", "Bulan", "2.500.000", 30000000, false],
+
+          ["akun", "D", "PEMELIHARAAN KANTOR", "", "", "", 455550000, false],
+          ["akun", "523111", "Belanja Pemeliharaan Gedung dan Bangunan", "", "", "", 190000000, false],
+          ["item", "", "- Pemeliharaan Halaman Kantor [1400 M2 x 1 THN]", "1400", "M2", "50.000", 70000000, false],
+          ["item", "", "- Pemeliharaan Gedung/Bangunanan Kantor Tidak Bertingkat (Maluku Utara) [1200 M2 x 1 THN]", "1200", "M2", "100.000", 120000000, false],
+          ["akun", "523121", "Belanja Pemeliharaan Peralatan dan Mesin", "", "", "", 265550000, false],
+          ["akun", "", "> PEMELIHARAAN KENDARAAN OPERASIONAL", "", "", "", 220650000, false],
+          ["item", "", "- Biaya Pemeliharaan dan Operasional Kendaraan Roda 4 (Maluku Utara) [12 UNIT x 1 THN]", "12.0", "Unit", "15.000.000", 180000000, false],
+          ["item", "", "- Biaya Pemeliharaan dan Operasional Kendaraan Roda 2 (Maluku Utara) [15 UNIT x 1 THN]", "15.0", "Unit", "2.710.000", 40650000, false],
+          ["akun", "", ">> PEMELIHARAAN SARANA PRASARANA KANTOR", "", "", "", 44900000, false],
+          ["item", "", "- Pemeliharaan Inventaris Kantor [62 PEG x 1 THN]", "62.0", "Pegawai", "200.000", 12400000, false],
+          ["item", "", "- Pemeliharaan Printer [15 UNIT x 1 THN]", "15.0", "Unit", "500.000", 7500000, false],
+          ["item", "", "- Pemeliharaan Personal Compute/Notebook [20 UNIT x 1 THN]", "20.0", "Unit", "500.000", 10000000, false],
+          ["item", "", "- Pemeliharaan AC Split [25 UNIT x 1 THN]", "25.0", "Unit", "600.000", 15000000, false],
+
+          ["akun", "E", "PEMBAYARAN TERKAIT PELAKSANAAN OPERASIONAL KANTOR (Dikoreksi dari 518.140.000)", "", "", "", 527140000, true],
+          ["akun", "521115", "Belanja Honor Operasional Satuan Kerja", "", "", "", 62040000, false],
+          ["akun", "", "> PROGRAM DUKUNGAN MANAJEMEN DAN PELAKSANAAN TUGAS TEKNIS LAINNYA KEJAKSAAN RI", "", "", "", 52680000, false],
+          ["item", "", "- Honorarium Bendahara Pengeluaran (pagu dana di atas Rp5 miliar s.d. Rp10 miliar) [1 ORG x 12 BLN]", "12.0", "OB", "410.000", 4920000, false],
+          ["item", "", "- Honorarium Pejabat Kuasa Pengguna Anggaran (pagu dana di atas Rp5 miliar s.d. Rp10 miliar) [1 ORG x 12 BLN]", "12.0", "OB", "1.180.000", 14160000, false],
+          ["item", "", "- Honorarium Pejabat Pembuat Komitmen (pagu dana di atas Rp5 miliar s.d. Rp10 miliar) [1 ORG x 12 BLN]", "12.0", "OB", "1.150.000", 13800000, false],
+          ["item", "", "- Honorarium Pejabat Penguji Tagihan Penandatangan Spm (pagu dana di atas Rp5 miliar s.d. Rp10 miliar) [1 ORG x 12 BLN]", "12.0", "OB", "470.000", 5640000, false],
+          ["item", "", "- Honorarium Bendahara Penerima Pnbp (pagu dana s.d. Rp.100 juta) [1 ORG x 12 BLN]", "12.0", "OB", "200.000", 2400000, false],
+          ["item", "", "- Honor Pejabat Pengadaan [1 ORG x 12 BLN]", "12.0", "OB", "680.000", 8160000, false],
+          ["item", "", "- Honorarium Staf Pengelola (pagu dana di atas Rp5 miliar s.d. Rp10 miliar) [1 ORG x 12 BLN]", "12.0", "OB", "300.000", 3600000, false],
+          ["akun", "", ">> HONOR PENGELOLA SAI PENGURUS/PENYIMPAN BMN", "", "", "", 9360000, false],
+          ["item", "", "- Honor Operator SIMAK-BMN [1 ORG x 12 BLN]", "12.0", "OB", "240.000", 2880000, false],
+          ["item", "", "- Honor Operator SAI [1 ORG x 12 BLN]", "12.0", "OB", "240.000", 2880000, false],
+          ["item", "", "- Honor Pengurus/Penyimpan BMN [2 ORG x 12 BLN]", "24.0", "OB", "150.000", 3600000, false],
+          ["akun", "521119", "Belanja Barang Operasional Lainnya", "", "", "", 20400000, false],
+          ["item", "", "- Biaya Makan Rapat yang melibatkan eselon I lainnya, kementerian lainnya, masyarakat [2 KEG x 90 ORG]", "180.0", "OK", "50.000", 9000000, false],
+          ["item", "", "- Biaya snack rapat yang melibatkan satker lainnya, eselon I dan II lainnya, kementerian lainnya, masyarakat [12 KEG x 15 ORG]", "180.0", "OK", "30.000", 5400000, false],
+          ["item", "", "- Biaya Pemeliharaan Buku Perpustakaan", "12.0", "Bulan", "500.000", 6000000, false],
+          ["akun", "521211", "Belanja Bahan", "", "", "", 6000000, false],
+          ["item", "", "- Biaya ATK SAI", "12.0", "Bulan", "500.000", 6000000, false],
+          ["akun", "524111", "Belanja Perjalanan Dinas Biasa (Dikoreksi dari 429.700.000)", "", "", "", 438700000, true],
+          ["akun", "", "> KONSULTASI KE KEJATI (Dikoreksi dari 367.200.000)", "", "", "", 376200000, true],
+          ["item", "", "- Uang Harian Perjalanan Dinas [8 ORG x 5 HARI x 1 Lokasi x 1 KEG]", "40.0", "Ok", "430.000", 17200000, false],
+          ["item", "", "- Biaya Hotel Gol IV [1 ORG x 5 HARI x 1 LOK x 5 KEG]", "10.0", "OH", "900.000", 9000000, false],
+          ["item", "", "- Biaya Hotel Gol III [5 ORG x 5 HARI x 1 LOK x 5 KEG]", "125.0", "OH", "500.000", 62500000, false],
+          ["item", "", "- Biaya Hotel Gol II [5 ORG x 5 HARI x 1 LOK x 5 KEG]", "125.0", "OH", "500.000", 62500000, false],
+          ["item", "", "- Biaya Transpor [15 ORG x 1 LOK x 5 KEG x 2]", "150.0", "OH", "1.500.000", 225000000, false],
+          ["akun", "", ">> KONSULTASI KE PUSAT", "", "", "", 62500000, false],
+          ["item", "", "- Uang Taxi Bandara", "1.0", "Tahun", "5.000.000", 5000000, false],
+          ["item", "", "- Biaya Penginapan Perjalanan Dinas Pejabat Eselon IV/Golongan III (D.K.I. Jakarta)", "1.0", "Tahun", "10.000.000", 10000000, false],
+          ["item", "", "- Biaya Penginapan Perjalanan Dinas Pejabat Eselon III/Golongan IV (D.K.I. Jakarta)", "1.0", "Tahun", "7.500.000", 7500000, false],
+          ["item", "", "- Uang Harian Perjalanan Dinas (D.K.I. Jakarta)", "1.0", "Tahun", "15.000.000", 15000000, false],
+          ["item", "", "- Biaya Transport", "1.0", "Tahun", "25.000.000", 25000000, false]
+        ]
+      },
+      {
+        id: "kendaraan",
+        active: true,
+        previewVisible: false,
+        collapsed: false,
+        color: "#0f766e",
+        kode: "1091.CAQ.051",
+        judul: "Pengadaan Kendaraan Bermotor",
+        metodeShort: "Kontraktual",
+        program: "Peningkatan Sarana dan Prasarana Aparatur Kejaksaan RI",
+        outcome: "Meningkatnya kinerja aparatur Kejaksaan dengan didukung sarana dan prasarana yang memadai",
+        kegiatan: "1091 (Pembangunan/Pengadaan/Peningkatan Sarana dan Prasarana Kejaksaan RI)",
+        ikk: "Sarana dan Prasarana Bidang Hukum",
+        jenisOutput: "1091.CAQ.051 (Pengadaan Kendaraan Bermotor)",
+        volTor: "1 (satu)",
+        satTor: "Paket",
+        volRab: "14 (Empat Belas)",
+        satRab: "Unit, Layanan",
+        gambaran: GAMBARAN_UMUM_SATKER + " Dalam rangka menunjang peningkatan kinerja aparatur Kejaksaan khususnya di Kejaksaan Negeri Kepulauan Sula guna mendukung pelaksanaan tugas dan fungsi Kejaksaan sehari-hari, diperlukan pengadaan kendaraan bermotor.",
+        penerima: "Para Pegawai Kejaksaan Negeri Kepulauan Sula.",
+        metode: "Metode pelaksanaan kegiatan ini adalah Kontraktual.",
+        jadwal: [{ nama: "Pengadaan Kendaraan Bermotor", bln: [1,1,1,1,1,1,1,1,1,1,1,1] }],
+        kurun: "Keluaran kegiatan yang terdiri dari 1 (satu) paket tersebut akan dicapai dalam tahun anggaran 2028.",
+        total: 4643000000,
+        statusBadge: "SESUAI",
+        statusClass: "bg-emerald-100 text-emerald-900 border-emerald-300",
+        rabRows: [
+          ["out", "1091.CAQ", "Sarana Pengadaan Kendaraan Bermotor", "", "", "", 4643000000, false],
+          ["sub", "051", "Pengadaan Kendaraan Bermotor", "", "", "", 4643000000, false],
+          ["akun", "532111", "Belanja Modal Peralatan dan Mesin", "", "", "", 4643000000, false],
+          ["item", "", "- Mobil Operasional Innova", "6", "Unit", "550.000.000", 3300000000, false],
+          ["item", "", "- Sepeda Motor Operasional Matic Nmax", "3", "Unit", "35.000.000", 105000000, false],
+          ["item", "", "- Sepeda Motor Operasional CRF 150", "3", "Unit", "40.000.000", 120000000, false],
+          ["item", "", "- Micro Bus (Penumpang 15 s/d 29 Orang)", "1", "Unit", "673.000.000", 673000000, false],
+          ["item", "", "- Pick Up Hilux Double Cabin", "1", "Unit", "445.000.000", 445000000, false]
+        ]
+      },
+      {
+        id: "fasilitas",
+        active: true,
+        previewVisible: false,
+        collapsed: false,
+        color: "#b8860b",
+        kode: "1091.EBB.951.053",
+        judul: "Pengadaan Peralatan Fasilitas Perkantoran",
+        metodeShort: "Kontraktual",
+        program: "Peningkatan Sarana dan Prasarana Aparatur Kejaksaan RI",
+        outcome: "Meningkatnya kinerja aparatur Kejaksaan dengan didukung sarana dan prasarana yang memadai",
+        kegiatan: "1091.EBB.951 (Pembangunan/Pengadaan/Peningkatan Sarana dan Prasarana Kejaksaan RI)",
+        ikk: "Sarana dan Prasarana Bidang Internal",
+        jenisOutput: "1091.EBB.951 053 (Pengadaan Peralatan Fasilitas Perkantoran)",
+        volTor: "1 (satu)",
+        satTor: "Paket",
+        volRab: "1 (Satu)",
+        satRab: "Unit, Layanan",
+        gambaran: GAMBARAN_UMUM_SATKER + " Dalam rangka menunjang peningkatan kinerja aparatur Kejaksaan khususnya di Kejaksaan Negeri Kepulauan Sula guna mendukung pelaksanaan tugas dan fungsi Kejaksaan sehari-hari, diperlukan pengadaan peralatan fasilitas perkantoran.",
+        penerima: "Para Pegawai Kejaksaan Negeri Kepulauan Sula.",
+        metode: "Metode pelaksanaan kegiatan ini adalah Kontraktual.",
+        jadwal: [{ nama: "Sarana dan Prasarana Bidang Internal", bln: [0,0,0,0,1,0,0,1,0,0,1,0] }],
+        kurun: "Keluaran kegiatan yang terdiri dari 1 (satu) paket tersebut akan dicapai dalam tahun anggaran 2028.",
+        total: 500046000,
+        statusBadge: "Header RAB Diselaraskan (500,046 Jt)",
+        statusClass: "bg-amber-100 text-amber-900 border-amber-300",
+        rabRows: [
+          ["out", "1091.CAN", "Peralatan Fasilitas Kantor", "", "", "", 500046000, true],
+          ["akun", "532111", "Belanja Modal Peralatan dan Mesin", "", "", "", 461546000, false],
+          ["item", "", "- Meja Pimpinan", "1", "Buah", "8.000.000", 8000000, false],
+          ["item", "", "- Meja 1 Biro", "6", "Buah", "1.600.000", 9600000, false],
+          ["item", "", "- Meja Rapat", "6", "Buah", "6.000.000", 36000000, false],
+          ["item", "", "- Meja Piket", "1", "Buah", "3.500.000", 3500000, false],
+          ["item", "", "- Lemari Arsip", "20", "Buah", "4.500.000", 90000000, false],
+          ["item", "", "- Lemari Arsip Besi", "12", "Buah", "2.341.000", 28092000, false],
+          ["item", "", "- Filing Kabinet", "18", "Buah", "1.782.000", 32076000, false],
+          ["item", "", "- Brankas", "1", "Buah", "6.278.000", 6278000, false],
+          ["item", "", "- Kursi Kerja Direktur", "10", "Buah", "3.000.000", 30000000, false],
+          ["item", "", "- Kursi Tamu", "2", "Set", "5.000.000", 10000000, false],
+          ["item", "", "- AC 1 PK", "12", "Unit", "4.000.000", 48000000, false],
+          ["item", "", "- Laptop", "6", "Unit", "7.000.000", 42000000, false],
+          ["item", "", "- Printer", "6", "Unit", "3.000.000", 18000000, false],
+          ["item", "", "- Sound Sistem/Perlengkapan Upacara", "1", "Set", "100.000.000", 100000000, false],
+          ["akun", "521219", "Belanja Barang Non Operasional Lainnya (nilai di bawah batas kapitalisasi)", "", "", "", 38500000, false],
+          ["item", "", "- Meja ½ Biro", "25", "Buah", "500.000", 12500000, false],
+          ["item", "", "- Kursi Besi", "52", "Buah", "500.000", 26000000, false]
+        ]
+      },
+      {
+        id: "pengolah",
+        active: true,
+        previewVisible: false,
+        collapsed: false,
+        color: "#4338ca",
+        kode: "1091.CAQ.052",
+        judul: "Pengadaan Perangkat Pengolah Data dan Komunikasi",
+        metodeShort: "Kontraktual",
+        program: "Peningkatan Sarana dan Prasarana Aparatur Kejaksaan RI",
+        outcome: "Meningkatnya kinerja aparatur Kejaksaan dengan didukung sarana dan prasarana yang memadai",
+        kegiatan: "1091 (Pembangunan/Pengadaan/Peningkatan Sarana dan Prasarana Kejaksaan RI)",
+        ikk: "Sarana dan Prasarana Bidang Hukum",
+        jenisOutput: "1091.CAQ.052 (Perangkat Pengolah Data dan Komunikasi)",
+        volTor: "1 (satu)",
+        satTor: "Paket",
+        volRab: "46 (Empat Puluh Enam)",
+        satRab: "Unit, Layanan",
+        gambaran: GAMBARAN_UMUM_SATKER + " Dalam rangka menunjang peningkatan kinerja aparatur Kejaksaan khususnya di Kejaksaan Negeri Kepulauan Sula guna mendukung pelaksanaan tugas dan fungsi Kejaksaan sehari-hari, diperlukan pengadaan perangkat pengolah data dan komunikasi.",
+        penerima: "Para Pegawai Kejaksaan Negeri Kepulauan Sula.",
+        metode: "Metode pelaksanaan kegiatan ini adalah Kontraktual.",
+        jadwal: [{ nama: "Sarana Pengadaan Perangkat Pengolah Data dan Komunikasi", bln: [0,0,0,1,0,1,0,1,0,1,0,0] }],
+        kurun: "Keluaran kegiatan yang terdiri dari 1 (satu) paket tersebut akan dicapai dalam tahun anggaran 2028.",
+        total: 429900000,
+        statusBadge: "SESUAI",
+        statusClass: "bg-emerald-100 text-emerald-900 border-emerald-300",
+        rabRows: [
+          ["out", "1091.CAQ", "Sarana Pengadaan Perangkat Pengolah Data dan Komunikasi", "", "", "", 429900000, false],
+          ["sub", "052", "Perangkat Pengolah Data dan Komunikasi", "46 Unit", "", "", 429900000, false],
+          ["akun", "532111", "Belanja Modal Peralatan dan Mesin", "", "", "", 429900000, false],
+          ["item", "", "- CCTV", "10", "Unit", "2.000.000", 20000000, false],
+          ["item", "", "- HT (Handy Talkie)", "10", "Unit", "8.000.000", 80000000, false],
+          ["item", "", "- Telepon Ruangan tanpa kabel", "10", "Unit", "5.000.000", 50000000, false],
+          ["item", "", "- PC All in One Asus Core i7", "10", "Unit", "15.000.000", 150000000, false],
+          ["item", "", "- LD Stavolt MATSUYAMA 45000VA", "1", "Unit", "40.000.000", 40000000, false],
+          ["item", "", "- Drone DJI Mavic", "1", "Unit", "20.000.000", 20000000, false],
+          ["item", "", "- Videotron/LED Banner", "2", "Unit", "25.000.000", 50000000, false],
+          ["item", "", "- Kamera DSLR", "2", "Unit", "9.950.000", 19900000, false]
+        ]
+      },
+      {
+        id: "tik",
+        active: true,
+        previewVisible: false,
+        collapsed: false,
+        color: "#be123c",
+        kode: "1091.CAN",
+        judul: "Sarana Bidang Teknologi Informasi dan Komunikasi",
+        metodeShort: "Kontraktual",
+        program: "Peningkatan Sarana dan Prasarana Aparatur Kejaksaan RI",
+        outcome: "Meningkatnya kinerja aparatur Kejaksaan dengan didukung sarana dan prasarana yang memadai",
+        kegiatan: "Pembangunan/Pengadaan/Peningkatan Sarana dan Prasarana Kejaksaan RI",
+        ikk: "Tersedianya Sarana dan Prasarana yang memadai",
+        jenisOutput: "(Belanja Modal Peralatan dan Mesin)",
+        volTor: "1 (satu)",
+        satTor: "Paket",
+        volRab: "46 (Empat Puluh Enam)",
+        satRab: "Unit, Layanan",
+        gambaran: GAMBARAN_UMUM_SATKER + " Dalam rangka peningkatan kinerja aparat di Kejaksaan Negeri Kepulauan Sula, maka perlu didukung dengan fasilitas Sarana Bidang Teknologi Informasi dan Komunikasi yang memadai sehingga pelaksanaan tugas tidak mengalami kendala dan hambatan, olehnya itu dirasa perlu mengajukan usulan 1 (satu) Paket Sarana Bidang Teknologi Informasi dan Komunikasi sebagaimana RAB terlampir.",
+        penerima: "Para Pegawai Kejaksaan Negeri Kepulauan Sula.",
+        metode: "Metode pelaksanaan kegiatan ini adalah Kontraktual.",
+        jadwal: [{ nama: "Sarana dan Prasarana", bln: [1,1,1,1,1,1,1,1,1,1,1,1] }],
+        kurun: "Keluaran kegiatan yang terdiri dari 1 (satu) paket tersebut akan dicapai dalam tahun anggaran 2028.",
+        total: 191216300,
+        statusBadge: "Dibenarkan (Rp 191.216.300)",
+        statusClass: "bg-amber-100 text-amber-900 border-amber-300",
+        rabRows: [
+          ["out", "1091.CAN", "Perangkat Pengolah Data dan Komunikasi", "", "", "", 191216300, true],
+          ["akun", "532111", "Belanja Modal Peralatan dan Mesin", "", "", "", 191216300, true],
+          ["item", "", "- CCTV", "10", "Unit", "1.815.000", 18150000, false],
+          ["item", "", "- Handy Talky", "8", "Unit", "9.680.000", 77440000, false],
+          ["item", "", "- Telepon Ruangan tanpa kabel", "10", "Unit", "2.420.000", 24200000, false],
+          ["item", "", "- Komputer", "1", "Unit", "7.260.000", 7260000, false],
+          ["item", "", "- Drone", "1", "Unit", "21.876.800", 21876800, false],
+          ["item", "", "- Videotron/LED Banner", "1", "Unit", "30.250.000", 30250000, false],
+          ["item", "", "- Kamera DSLR", "1", "Unit", "12.039.500", 12039500, false]
+        ]
+      },
+      {
+        id: "manajemen",
+        active: true,
+        previewVisible: false,
+        collapsed: false,
+        color: "#0284c7",
+        kode: "1090.EBA.994.053",
+        judul: "Layanan Dukungan Manajemen Satuan Kerja",
+        metodeShort: "Swakelola",
+        program: "Dukungan Manajemen",
+        outcome: "Meningkatnya Kualitas Dukungan Manajemen Jaksa Agung Muda, Kejaksaan Tinggi, Kejaksaan Negeri dan Cabang Kejaksaan Negeri",
+        kegiatan: "Layanan Dukungan Manajemen Internal",
+        ikk: "Tercapainya Layanan Dukungan Manajemen Internal",
+        jenisOutput: "1090.EBA.994. 053 (Layanan Dukungan Manajemen Satker)",
+        volTor: "1 (satu)",
+        satTor: "Layanan",
+        volRab: "1 (Satu)",
+        satRab: "Unit, Layanan",
+        gambaran: GAMBARAN_UMUM_SATKER + " Dalam rangka menunjang peningkatan kinerja aparatur Kejaksaan khususnya di Kejaksaan Negeri Kepulauan Sula dan guna mendukung pelaksanaan tugas dan fungsi Kejaksaan sehari-hari serta sehubungan dengan Peningkatan Kualitas Dukungan Manajemen Kejaksaan Negeri, maka Kejaksaan Negeri Kepulauan Sula perlu mengadakan kegiatan layanan dukungan manajemen satuan kinerja untuk menunjang tugas – tugas pegawai Kejaksaan Negeri Kepulauan Sula dalam melayani masyarakat.",
+        penerima: "Para Pejabat dan Pegawai di lingkungan Kejaksaan Negeri Kepulauan Sula.",
+        metode: "Metode pelaksanaan kegiatan ini dilaksanakan secara Swakelola oleh pihak Kejaksaan Negeri Kepulauan Sula setiap bulannya.",
+        jadwal: [{ nama: "Layanan Dukungan Manajemen Satuan Kerja", bln: [1,1,1,1,1,1,1,1,1,1,1,1] }],
+        kurun: "Untuk pelaksanaan kegiatan ini dilakukan setiap bulan selama 1 tahun Anggaran 2028.",
+        total: 80550000,
+        statusBadge: "SESUAI",
+        statusClass: "bg-emerald-100 text-emerald-900 border-emerald-300",
+        rabRows: [
+          ["out", "1090.EBA.051", "Layanan Bidang Pembinaan", "12.0 Layanan", "", "", 80550000, false],
+          ["sub", "053", "Layanan Dukungan Manajemen Satker", "", "", "", 80550000, false],
+          ["akun", "A", "PENCETAKAN/PENGGANDAAN/PENJILIDAN", "", "", "", 24000000, false],
+          ["akun", "521211", "Belanja Bahan (KPPN.062-Ternate)", "", "", "", 24000000, false],
+          ["item", "", "- Percetakan/penggandaan/penjilidan", "1.0", "THN", "24.000.000", 24000000, false],
+          ["akun", "B", "PENGEMBANGAN SISTEM INFORMASI", "", "", "", 6000000, false],
+          ["akun", "521211", "Belanja Bahan (KPPN.062-Ternate)", "", "", "", 6000000, false],
+          ["item", "", "- Operasional Simkari", "1.0", "THN", "6.000.000", 6000000, false],
+          ["akun", "C", "JAMUAN TAMU", "", "", "", 30000000, false],
+          ["akun", "521211", "Belanja Bahan (KPPN.062-Ternate)", "", "", "", 30000000, false],
+          ["item", "", "- Biaya Jamuan Tamu", "1.0", "THN", "30.000.000", 30000000, false],
+          ["akun", "D", "FORUM KOMUNIKASI PUBLIK (FKP)", "", "", "", 20550000, false],
+          ["akun", "521211", "Belanja Bahan (KPPN.062-Ternate)", "", "", "", 7950000, false],
+          ["item", "", "- Pengadaan ATK/Bahan Rapat/Spanduk/Banner/laporan [1 KL x 1 KEG]", "1.0", "KEG", "750.000", 750000, false],
+          ["item", "", "- Perlengkapan/souvenir peserta dan narasumber [30 ORG x 1 KEG]", "30.0", "KEG", "150.000", 4500000, false],
+          ["item", "", "- Komsumsi rapat dengan Instansi lain [30 ORG x 1 KEG]", "30.0", "OK", "60.000", 1800000, false],
+          ["item", "", "- Kudapan rapat dengan instansi lain [30 ORG x 1 KEG]", "30.0", "OK", "30.000", 900000, false],
+          ["akun", "522151", "Belanja Jasa Profesi (KPPN.062-Ternate)", "", "", "", 7500000, false],
+          ["item", "", "- Honor Narasumber [1 ORG x 3 JAM x 1 KEG]", "3.0", "OH", "2.500.000", 7500000, false],
+          ["akun", "524113", "Belanja Perjalanan Dinas Dalam Kota (KPPN.062-Ternate)", "", "", "", 5100000, false],
+          ["item", "", "- Transport dalam kota tamu undangan rapat [30 ORG x 1 KEG]", "30.0", "OK", "170.000", 5100000, false]
+        ]
+      },
+      {
+        id: "internet",
+        active: true,
+        previewVisible: false,
+        collapsed: false,
+        color: "#65a30d",
+        kode: "1090.CCL.051",
+        judul: "Penambahan Layanan Internet, Instalasi, Jaringan dan Langganan Vsat",
+        metodeShort: "Swakelola",
+        program: "Dukungan Manajemen",
+        outcome: "Meningkatnya Kualitas Dukungan Manajemen Jaksa Agung Muda, Kejaksaan Tinggi, Kejaksaan Negeri dan Cabang Kejaksaan Negeri",
+        kegiatan: "Peningkatan Sarana Bidang Teknologi Informasi dan Komunikasi",
+        ikk: "Tersedianya Sarana Bidang Teknologi Informasi dan Komunikasi yang Memadai",
+        jenisOutput: "1090.CCL.051 (Penambahan Layanan Internet, Instalasi, Jaringan dan Langganan Vsat)",
+        volTor: "1 (satu)",
+        satTor: "Unit",
+        volRab: "1 (Satu)",
+        satRab: "Unit, Layanan",
+        gambaran: GAMBARAN_UMUM_SATKER + " Dalam rangka menunjang peningkatan kinerja aparatur Kejaksaan khususnya di Kejaksaan Negeri Kepulauan Sula, maka perlu didukung dengan Sarana Bidang Teknologi Informasi dan Komunikasi yang Memadai guna mendukung pelaksanaan tugas dan fungsi Kejaksaan sehari-hari. Sehubungan dengan Peningkatan Sarana Bidang Teknologi Informasi dan Komunikasi di Kejaksaan Negeri Kepulauan Sula, maka perlu diusulkan Penambahan Layanan Internet, Instalasi, Jaringan dan Langganan Vsat yang dapat menunjang tugas-tugas pegawai Kejaksaan Negeri Kepulauan Sula dalam melayani masyarakat.",
+        penerima: "Para Pejabat dan Pegawai di lingkungan Kejaksaan Negeri Kepulauan Sula serta masyarakat pada umumnya.",
+        metode: "Metode pelaksanaan kegiatan ini dilaksanakan secara Swakelola oleh pihak Kejaksaan Negeri Kepulauan Sula setiap bulannya.",
+        jadwal: [{ nama: "Penambahan Layanan Internet, Instalasi, Jaringan dan Langganan Vsat", bln: [1,1,1,1,1,1,1,1,1,1,1,1] }],
+        kurun: "Untuk pelaksanaan kegiatan ini dilakukan setiap bulan selama 1 tahun Anggaran 2028.",
+        total: 30000000,
+        statusBadge: "SESUAI",
+        statusClass: "bg-emerald-100 text-emerald-900 border-emerald-300",
+        rabRows: [
+          ["out", "1090.CCL", "OM Sarana Bidang Teknologi Informasi dan Komunikasi", "1.0 Unit", "1 Unit", "", 30000000, false],
+          ["sub", "051", "Penambahan Layanan Internet, Instalasi, Jaringan dan Langganan Vsat", "1.0 Unit", "1 Unit", "", 30000000, false],
+          ["akun", "A", "Layanan Internet PNBP dan Penanganan Perkara", "", "", "", 30000000, false],
+          ["akun", "522191", "Belanja Jasa Lainnya (KPPN.062-Ternate)", "", "", "", 30000000, false],
+          ["item", "", "- Layanan Internet PNBP dan Penanganan Perkara", "1.0 thn", "1 Tahun", "30.000.000", 30000000, false]
+        ]
+      }
+    ];
+
+    function formatRupiah(num) {
+      return "Rp " + Number(num).toLocaleString("id-ID");
+    }
+
+    function formatAngka(num) {
+      return Number(num).toLocaleString("id-ID");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastMsg");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3200);
+    }
+
+    // Komponen Kop Surat Resmi Kejaksaan Negeri Kepulauan Sula
+    function renderKopSurat() {
+      return `
+        <div class="kop-surat">
+          <svg class="w-16 h-16 shrink-0" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="40" cy="40" r="37" stroke="#133b2b" stroke-width="1.5" fill="#fefce8"/>
+            <path d="M40 8L43 16H37L40 8Z" fill="#eab308" stroke="#000" stroke-width="0.8"/>
+            <path d="M21 13L24 20H18L21 13Z" fill="#eab308" stroke="#000" stroke-width="0.8"/>
+            <path d="M59 13L62 20H56L59 13Z" fill="#eab308" stroke="#000" stroke-width="0.8"/>
+            <rect x="38.5" y="19" width="3" height="39" fill="#eab308" stroke="#000" stroke-width="0.8"/>
+            <rect x="33" y="45" width="14" height="3" fill="#eab308" stroke="#000" stroke-width="0.8"/>
+            <path d="M23 28H57" stroke="#000" stroke-width="2"/>
+            <path d="M23 28L18 39H28L23 28Z" fill="#fde047" stroke="#000" stroke-width="1"/>
+            <path d="M57 28L52 39H62L57 28Z" fill="#fde047" stroke="#000" stroke-width="1"/>
+            <path d="M16 61C26 68 54 68 64 61" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+            <text x="40" y="63" text-anchor="middle" font-size="4.6" font-weight="bold" fill="#fef08a" font-family="Arial">SATYA ADHI WICAKSANA</text>
+          </svg>
+          <div class="kop-text">
+            <div style="font-size:14.5px;font-weight:700;letter-spacing:0.4px;">KEJAKSAAN REPUBLIK INDONESIA</div>
+            <div style="font-size:15.5px;font-weight:700;">KEJAKSAAN TINGGI MALUKU UTARA</div>
+            <div style="font-size:17.5px;font-weight:700;letter-spacing:0.3px;">KEJAKSAAN NEGERI KEPULAUAN SULA</div>
+            <div style="font-size:11.5px;font-style:italic;margin-top:2px;">Jalan Jenderal Besar Soeharto, Desa Waihama, Kec. Sanana, Kab. Kepulauan Sula</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Komponen Blok Tanda Tangan Resmi
+    function renderBlokTandaTangan() {
+      return `
+        <div class="ttd-container">
+          <div class="ttd-block">
+            <div style="font-weight:700;">KEPALA SUB BAGIAN PEMBINAAN,</div>
+            <div class="ttd-spacer"></div>
+            <div style="font-weight:700;text-decoration:underline;">ABDUL KARIM ISMAIL SOAMOLE, S.H.</div>
+            <div>SENA WIRA NIP. 19770526 200312 1 002</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderApp() {
+      const summaryBody = document.getElementById("summaryTableBody");
+      const docsContainer = document.getElementById("documentsContainer");
+      const propBar = document.getElementById("proportionBar");
+      const propLegend = document.getElementById("proportionLegend");
+
+      summaryBody.innerHTML = "";
+      docsContainer.innerHTML = "";
+      propBar.innerHTML = "";
+      propLegend.innerHTML = "";
+
+      let activeTotal = 0;
+      let activeCount = 0;
+
+      DOCUMENTS.forEach((doc) => {
+        if (doc.active) {
+          activeTotal += doc.total;
+          activeCount++;
+        }
+      });
+
+      DOCUMENTS.forEach((doc, idx) => {
+        const pct = doc.active && activeTotal > 0 ? ((doc.total / activeTotal) * 100) : 0;
+
+        // Render Stacked Progress Bar & Legenda
+        if (doc.active && pct > 0) {
+          propBar.innerHTML += `<div style="width:${pct.toFixed(2)}%;background-color:${doc.color};" title="${doc.judul}: ${pct.toFixed(1)}%"></div>`;
+          propLegend.innerHTML += `
+            <span class="inline-flex items-center gap-1.5">
+              <i class="w-2.5 h-2.5 rounded-sm inline-block" style="background-color:${doc.color}"></i>
+              <span>${doc.kode} (${pct.toFixed(1)}%)</span>
+            </span>
+          `;
+        }
+
+        // Render Baris Tabel Rekapitulasi
+        const tr = document.createElement("tr");
+        tr.className = doc.active ? "hover:bg-slate-50 transition" : "bg-slate-50/70 opacity-60 transition";
+        tr.innerHTML = `
+          <td class="no-print py-2.5 px-3 text-center">
+            <input type="checkbox" ${doc.active ? "checked" : ""} aria-label="Sertakan ${doc.judul}"
+              onchange="toggleDoc(${idx}, this.checked)"
+              class="w-4 h-4 accent-kejaksaan-dark rounded cursor-pointer" />
+          </td>
+          <td class="py-2.5 px-2.5 text-center font-medium">${idx + 1}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${doc.kode}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-semibold text-slate-900">${doc.judul}</div>
+            <div class="text-[11px] text-slate-500">Metode: ${doc.metodeShort} • Status Audit: ${doc.statusBadge}</div>
+          </td>
+          <td class="py-2.5 px-3">
+            <span class="inline-block px-2 py-0.5 rounded border text-[11px] font-semibold ${doc.statusClass}">
+              ${doc.statusBadge}
+            </span>
+          </td>
+          <td class="py-2.5 px-3 text-right font-bold tabular-nums text-slate-900">${formatAngka(doc.total)}</td>
+          <td class="no-print py-2.5 px-3 text-center whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="togglePreviewDoc(${idx}, true)"
+                class="px-2.5 py-1 rounded border border-slate-300 ${doc.previewVisible ? 'bg-emerald-50 text-kejaksaan-dark border-emerald-400' : 'bg-white hover:bg-slate-100 text-slate-700'} text-xs font-semibold transition cursor-pointer">
+                ${doc.previewVisible ? "Sedang Dilihat" : "Lihat"}
+              </button>
+              <button onclick="openPrintChoice('${doc.id}', 'all')"
+                class="px-2.5 py-1 rounded bg-kejaksaan-dark hover:bg-kejaksaan-mid text-white text-xs font-semibold transition cursor-pointer">
+                Cetak
+              </button>
+            </div>
+          </td>
+        `;
+        summaryBody.appendChild(tr);
+
+        // Render Jadwal Pelaksanaan 12 Bulan
+        const jadwalHtml = doc.jadwal.map(j => `
+          <tr>
+            <td style="text-align:left;">${j.nama}</td>
+            ${j.bln.map(b => `<td style="text-align:center;font-weight:bold;">${b ? "&#10003;" : ""}</td>`).join("")}
+          </tr>
+        `).join("");
+
+        // Render Baris Tabel RAB
+        const rabRowsHtml = doc.rabRows.map(r => {
+          const [type, kode, uraian, vol, sat, harga, jumlah, fixed] = r;
+          const trClass = `row-${type}` + (fixed ? " row-fixed" : "");
+          const badge = fixed ? `<span class="badge-koreksi">Terkoreksi</span>` : "";
+          return `
+            <tr class="${trClass}">
+              <td style="white-space:nowrap;">${kode}</td>
+              <td>${uraian}${badge}</td>
+              <td style="text-align:center;">${vol}</td>
+              <td style="text-align:center;">${sat}</td>
+              <td style="text-align:right;white-space:nowrap;" class="tabular-nums">${harga}</td>
+              <td style="text-align:right;white-space:nowrap;" class="tabular-nums">${formatAngka(jumlah)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const terbilangDoc = terbilang(doc.total) + " Rupiah";
+
+        // Render Lembar Naskah Dinas Lengkap (TOR + RAB)
+        const sheet = document.createElement("article");
+        sheet.id = `doc-${doc.id}`;
+        sheet.className = "a4-sheet" + (doc.active ? "" : " excluded") + (doc.previewVisible ? " preview-visible" : "");
+        sheet.innerHTML = `
+          <!-- BAR KONTROL CEPAT PER KODE OUTPUT (TERSEMBUNYI SAAT CETAK) -->
+          <div class="no-print font-sans flex flex-wrap items-center justify-between gap-2 pb-3 mb-5 border-b border-slate-200">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-kejaksaan-dark text-white text-xs font-bold">Kode Output: ${doc.kode}</span>
+              <span class="text-xs font-semibold text-slate-700">${doc.judul}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="togglePreviewDoc(${idx}, false)"
+                class="px-2.5 py-1 rounded-md text-xs font-semibold border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 cursor-pointer">
+                Tutup Tampilan
+              </button>
+              <button onclick="toggleSingleCollapse(${idx})"
+                class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 cursor-pointer">
+                ${doc.collapsed ? "Tampilkan Rincian Detail RAB" : "Sembunyikan Detail Baris RAB"}
+              </button>
+              <button onclick="openPrintChoice('${doc.id}', 'tor')"
+                class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">
+                Cetak TOR
+              </button>
+              <button onclick="openPrintChoice('${doc.id}', 'rab')"
+                class="px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 cursor-pointer">
+                Cetak RAB
+              </button>
+              <button onclick="openPrintChoice('${doc.id}', 'all')"
+                class="px-3 py-1 rounded-md text-xs font-bold bg-kejaksaan-gold hover:bg-kejaksaan-goldLight text-white shadow-sm cursor-pointer">
+                Cetak
+              </button>
+            </div>
+          </div>
+
+          <!-- BAGIAN 1: KERANGKA ACUAN KERJA (KAK) / TERM OF REFERENCE (TOR) -->
+          <div class="tor-section">
+          ${renderKopSurat()}
+          <div class="doc-heading">
+            KERANGKA ACUAN KERJA (KAK) / <em>TERM OF REFERENCE (TOR)</em><br />
+            PER KELUARAN KEGIATAN TAHUN ANGGARAN 2028
+          </div>
+
+          <table class="meta-grid">
+            <tr><td>Kementerian Negara / Lembaga</td><td>:</td><td>Kejaksaan Republik Indonesia</td></tr>
+            <tr><td>Unit Eselon II / Satker</td><td>:</td><td>Kejaksaan Negeri Kepulauan Sula</td></tr>
+            <tr><td>Program</td><td>:</td><td>${doc.program}</td></tr>
+            <tr><td>Hasil (<em>Outcome</em>)</td><td>:</td><td>${doc.outcome}</td></tr>
+            <tr><td>Kegiatan</td><td>:</td><td>${doc.kegiatan}</td></tr>
+            <tr><td>Indikator Kinerja Kegiatan</td><td>:</td><td>${doc.ikk}</td></tr>
+            <tr><td>Jenis Keluaran (<em>Output</em>)</td><td>:</td><td>${doc.jenisOutput}</td></tr>
+            <tr><td>Volume Keluaran (<em>Output</em>)</td><td>:</td><td>${doc.volTor}</td></tr>
+            <tr><td>Satuan Ukur Keluaran</td><td>:</td><td>${doc.satTor}</td></tr>
+          </table>
+
+          <div style="font-weight:700;margin-top:10px;">A. Latar Belakang</div>
+          <div style="margin-left:16px;margin-bottom:8px;text-align:justify;">
+            <div style="font-weight:700;">1. Dasar Hukum Tugas Fungsi / Kebijakan</div>
+            <p style="margin:2px 0 6px;">${DASAR_HUKUM}</p>
+            <div style="font-weight:700;">2. Gambaran Umum</div>
+            <p style="margin:2px 0;">${doc.gambaran}</p>
+          </div>
+
+          <div style="font-weight:700;margin-top:8px;">B. Penerima Manfaat</div>
+          <div style="margin-left:16px;margin-bottom:8px;text-align:justify;">
+            ${doc.penerima}
+          </div>
+
+          <div style="font-weight:700;margin-top:8px;">C. Strategi Pencapaian Keluaran</div>
+          <div style="margin-left:16px;margin-bottom:8px;text-align:justify;">
+            <div style="font-weight:700;">1. Metode Pelaksanaan</div>
+            <p style="margin:2px 0 6px;">${doc.metode}</p>
+            <div style="font-weight:700;">2. Tahapan dan Waktu Pelaksanaan</div>
+            <p style="margin:2px 0 6px;">Untuk melaksanakan kegiatan ini pada Tahun Anggaran 2028, pelaksanaannya diatur sebagai berikut:</p>
+            <table class="formal-table">
+              <thead>
+                <tr>
+                  <th rowspan="2" style="width:38%;">URAIAN KOMPONEN</th>
+                  <th colspan="12">BULAN KE *)</th>
+                </tr>
+                <tr>
+                  <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th>
+                  <th>7</th><th>8</th><th>9</th><th>10</th><th>11</th><th>12</th>
+                </tr>
+              </thead>
+              <tbody>${jadwalHtml}</tbody>
+            </table>
+          </div>
+
+          <div style="font-weight:700;margin-top:8px;">D. Kurun Waktu Pencapaian</div>
+          <div style="margin-left:16px;margin-bottom:8px;text-align:justify;">
+            ${doc.kurun}
+          </div>
+
+          <div style="font-weight:700;margin-top:8px;">E. Biaya Yang Dibutuhkan</div>
+          <div style="margin-left:16px;margin-bottom:10px;text-align:justify;">
+            Untuk melaksanakan kegiatan ini dibutuhkan biaya sebesar <strong>${formatRupiah(doc.total)},-</strong> (<em>${terbilangDoc}</em>) sebagaimana Rincian Anggaran Biaya (RAB) terlampir.
+            <p style="margin-top:10px;">Demikian Kerangka Acuan Kerja (KAK) / <em>Term of Reference</em> (TOR) ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
+          </div>
+
+          ${renderBlokTandaTangan()}
+
+          <!-- BAGIAN 2: LAMPIRAN RINCIAN ANGGARAN BIAYA (RAB) -->
+          <div class="rab-section-break">
+            ${renderKopSurat()}
+            <div class="doc-heading">
+              RINCIAN ANGGARAN BIAYA (RAB)<br />
+              KELUARAN (OUTPUT) KEGIATAN TAHUN ANGGARAN 2028
+            </div>
+
+            <table class="meta-grid">
+              <tr><td>Kementerian Negara / Lembaga</td><td>:</td><td>Kejaksaan Republik Indonesia</td></tr>
+              <tr><td>Unit Eselon II / Satker</td><td>:</td><td>Kejaksaan Negeri Kepulauan Sula</td></tr>
+              <tr><td>Program</td><td>:</td><td>1090 (${doc.program})</td></tr>
+              <tr><td>Keluaran (Output)</td><td>:</td><td>${doc.kode}</td></tr>
+              <tr><td>Jenis Keluaran (Output)</td><td>:</td><td>${doc.jenisOutput}</td></tr>
+              <tr><td>Volume</td><td>:</td><td>${doc.volRab}</td></tr>
+              <tr><td>Satuan Ukur</td><td>:</td><td>${doc.satRab}</td></tr>
+              <tr><td>Alokasi Dana</td><td>:</td><td><strong>${formatRupiah(doc.total)},00</strong></td></tr>
+            </table>
+
+            <div class="overflow-x-auto">
+              <table class="formal-table ${doc.collapsed ? 'rab-collapsed' : ''}">
+                <thead>
+                  <tr>
+                    <th style="width:92px;">Kode / Akun</th>
+                    <th>Uraian Output / Komponen / Subkomponen / Detil</th>
+                    <th style="width:72px;">Volume</th>
+                    <th style="width:68px;">Satuan</th>
+                    <th style="width:112px;">Harga Satuan (Rp)</th>
+                    <th style="width:124px;">Jumlah (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rabRowsHtml}
+                </tbody>
+              </table>
+            </div>
+
+            ${renderBlokTandaTangan()}
+          </div>
+          </div>
+        `;
+        docsContainer.appendChild(sheet);
+      });
+
+      // Populasi menu dropdown cetak per Kode Output di toolbar atas
+      const menuList = document.getElementById("printCodeMenuList");
+      if (menuList) {
+        menuList.innerHTML = DOCUMENTS.map(d => `
+          <button onclick="openPrintChoice('${d.id}', 'all')"
+            class="w-full text-left px-3 py-2 hover:bg-emerald-50 transition flex items-center justify-between gap-2 cursor-pointer">
+            <div>
+              <div class="text-xs font-bold text-kejaksaan-dark">${d.kode}</div>
+              <div class="text-[11px] text-slate-600 line-clamp-1">${d.judul}</div>
+            </div>
+            <span class="text-[11px] font-bold text-slate-800 tabular-nums shrink-0">${formatAngka(d.total)}</span>
+          </button>
+        `).join("");
+      }
+
+      // Perbarui tampilan total anggaran aktif, terbilang, dan jumlah dokumen
+      const grandTotalEl = document.getElementById("grandTotalDisplay");
+      const grandTerbilangEl = document.getElementById("grandTerbilangDisplay");
+      const activeCounterEl = document.getElementById("activeDocCounter");
+
+      if (grandTotalEl) grandTotalEl.textContent = formatRupiah(activeTotal);
+      if (grandTerbilangEl) {
+        grandTerbilangEl.textContent = activeTotal > 0
+          ? "Terbilang: " + terbilang(activeTotal) + " Rupiah"
+          : "Terbilang: Nol Rupiah";
+      }
+      if (activeCounterEl) {
+        activeCounterEl.textContent = `${activeCount} dari ${DOCUMENTS.length} Dokumen Disertakan`;
+      }
+    }
+
+    function toggleDoc(idx, checked) {
+      if (!DOCUMENTS[idx]) return;
+      DOCUMENTS[idx].active = checked;
+      if (!checked) DOCUMENTS[idx].previewVisible = false;
+      renderApp();
+    }
+
+    function togglePreviewDoc(idx, visible) {
+      if (!DOCUMENTS[idx]) return;
+      if (visible && !DOCUMENTS[idx].active) {
+        DOCUMENTS[idx].active = true;
+      }
+      DOCUMENTS[idx].previewVisible = visible;
+      renderApp();
+      if (visible) {
+        const el = document.getElementById(`doc-${DOCUMENTS[idx].id}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function toggleSingleCollapse(idx) {
+      if (!DOCUMENTS[idx]) return;
+      DOCUMENTS[idx].collapsed = !DOCUMENTS[idx].collapsed;
+      renderApp();
+    }
+
+    function openPrintChoice(docId, scope = "all") {
+      const dropdown = document.getElementById("printCodeDropdown");
+      if (dropdown) dropdown.classList.add("hidden");
+
+      const docItem = DOCUMENTS.find(d => d.id === docId);
+      if (!docItem) return;
+
+      pendingPrintChoice = { docId: docItem.id, scope };
+      const modal = document.getElementById("printFormatModal");
+      const info = document.getElementById("printFormatTargetInfo");
+
+      if (info) {
+        const labelScope = scope === "tor" ? "TOR" : scope === "rab" ? "RAB" : "TOR & RAB";
+        info.textContent = `Cetak ${labelScope} – Kode Output ${docItem.kode} (${docItem.judul})`;
+      }
+
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function closePrintFormatModal() {
+      const modal = document.getElementById("printFormatModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function choosePrintFormat(format) {
+      if (!pendingPrintChoice) return;
+      const { docId, scope } = pendingPrintChoice;
+      closePrintFormatModal();
+
+      const docItem = DOCUMENTS.find(d => d.id === docId);
+      if (!docItem) return;
+
+      openPdfAuthModal(docItem, scope, format);
+    }
+
+    function printOnlyDoc(docId, scope = "all", format = "pdf") {
+      const dropdown = document.getElementById("printCodeDropdown");
+      if (dropdown) dropdown.classList.add("hidden");
+
+      const docItem = DOCUMENTS.find(d => d.id === docId);
+      if (!docItem) return;
+
+      openPdfAuthModal(docItem, scope, format);
+    }
+
+    let pendingPrintChoice = null;
+    let pendingPrintJob = null;
+    const PDF_AUTH_USER = "PERENCANASULA";
+    const PDF_AUTH_PASS = "123456789";
+
+    function openPdfAuthModal(docItem, scope, format = "pdf") {
+      pendingPrintJob = { docId: docItem.id, scope, format };
+      const modal = document.getElementById("pdfAuthModal");
+      const info = document.getElementById("pdfAuthTargetInfo");
+      const userInput = document.getElementById("pdfUsernameInput");
+      const passInput = document.getElementById("pdfPasswordInput");
+      const errBox = document.getElementById("pdfAuthError");
+
+      if (info) {
+        const labelScope = scope === "tor" ? "TOR" : scope === "rab" ? "RAB" : "TOR & RAB";
+        const labelFormat = format === "word" ? "WORD (.doc)" : "PDF";
+        info.textContent = `Cetak ${labelFormat} (${labelScope}) – Kode Output ${docItem.kode}`;
+      }
+      if (userInput) userInput.value = "";
+      if (passInput) passInput.value = "";
+      if (errBox) errBox.classList.add("hidden");
+
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        setTimeout(() => userInput && userInput.focus(), 50);
+      }
+    }
+
+    function closePdfAuthModal() {
+      pendingPrintJob = null;
+      const modal = document.getElementById("pdfAuthModal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function submitPdfAuth(event) {
+      event.preventDefault();
+      const userInput = document.getElementById("pdfUsernameInput");
+      const passInput = document.getElementById("pdfPasswordInput");
+      const errBox = document.getElementById("pdfAuthError");
+
+      const enteredUser = (userInput ? userInput.value : "").trim();
+      const enteredPass = passInput ? passInput.value : "";
+
+      if (enteredUser !== PDF_AUTH_USER || enteredPass !== PDF_AUTH_PASS) {
+        if (errBox) errBox.classList.remove("hidden");
+        if (passInput) {
+          passInput.value = "";
+          passInput.focus();
+        }
+        return;
+      }
+
+      const job = pendingPrintJob;
+      closePdfAuthModal();
+      if (job) {
+        if (job.format === "word") {
+          executeWordDoc(job.docId, job.scope);
+        } else {
+          executePrintDoc(job.docId, job.scope);
+        }
+      }
+    }
+
+    function executeWordDoc(docId, scope = "all") {
+      const idx = DOCUMENTS.findIndex(d => d.id === docId);
+      if (idx === -1) return;
+
+      const wasInactive = !DOCUMENTS[idx].active;
+      const wasCollapsed = DOCUMENTS[idx].collapsed;
+      const wasPreviewVisible = DOCUMENTS[idx].previewVisible;
+
+      if (wasInactive || wasCollapsed || !wasPreviewVisible) {
+        DOCUMENTS[idx].active = true;
+        DOCUMENTS[idx].collapsed = false;
+        DOCUMENTS[idx].previewVisible = true;
+        renderApp();
+      }
+
+      const targetSheet = document.getElementById(`doc-${docId}`);
+      if (!targetSheet) return;
+
+      const clone = targetSheet.cloneNode(true);
+      clone.querySelectorAll(".no-print, .badge-koreksi").forEach(el => el.remove());
+
+      let contentHtml = "";
+      if (scope === "tor") {
+        const torEl = clone.querySelector(".tor-section");
+        const rabEl = torEl ? torEl.querySelector(".rab-section-break") : null;
+        if (rabEl) rabEl.remove();
+        contentHtml = torEl ? torEl.innerHTML : clone.innerHTML;
+      } else if (scope === "rab") {
+        const rabEl = clone.querySelector(".rab-section-break");
+        contentHtml = rabEl ? rabEl.innerHTML : clone.innerHTML;
+      } else {
+        contentHtml = clone.innerHTML;
+      }
+
+      const wordDocHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>${DOCUMENTS[idx].kode} - ${DOCUMENTS[idx].judul}</title>
+          <style>
+            body { font-family: "Times New Roman", serif; font-size: 12pt; color: #000; line-height: 1.4; }
+            .kop-surat { text-align: center; border-bottom: 3px double #000; padding-bottom: 8px; margin-bottom: 14px; }
+            .kop-surat svg { display: none; }
+            .doc-heading { text-align: center; font-weight: bold; font-size: 13pt; margin: 10px 0 12px; }
+            .meta-grid { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11.5pt; }
+            .meta-grid td { padding: 2px 4px; vertical-align: top; }
+            .formal-table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 10.5pt; }
+            .formal-table th, .formal-table td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; }
+            .formal-table th { background-color: #e2e8f0; font-weight: bold; text-align: center; }
+            .row-out td { background-color: #dbeafe; font-weight: bold; }
+            .row-sub td { background-color: #f1f5f9; font-weight: bold; }
+            .row-akun td { background-color: #f8fafc; font-weight: bold; }
+            .rab-section-break { page-break-before: always; margin-top: 20px; }
+            .ttd-container { margin-top: 24px; width: 100%; text-align: right; }
+            .ttd-block { display: inline-block; width: 240pt; text-align: center; font-size: 11.5pt; }
+            .ttd-spacer { height: 54pt; }
+          </style>
+        </head>
+        <body>${contentHtml}</body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", wordDocHtml], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeScope = scope === "all" ? "TOR_RAB" : scope.toUpperCase();
+      const safeKode = DOCUMENTS[idx].kode.replace(/[^a-zA-Z0-9._-]/g, "_");
+      link.href = url;
+      link.download = `${safeKode}_${safeScope}_2028.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      if (wasInactive || wasCollapsed || !wasPreviewVisible) {
+        DOCUMENTS[idx].active = !wasInactive;
+        DOCUMENTS[idx].collapsed = wasCollapsed;
+        DOCUMENTS[idx].previewVisible = wasPreviewVisible;
+        renderApp();
+      }
+
+      showToast(`Dokumen Word (${safeKode}_${safeScope}_2028.doc) berhasil diunduh.`);
+    }
+
+    function executePrintDoc(docId, scope = "all") {
+      const idx = DOCUMENTS.findIndex(d => d.id === docId);
+      if (idx === -1) return;
+
+      const wasInactive = !DOCUMENTS[idx].active;
+      const wasCollapsed = DOCUMENTS[idx].collapsed;
+      const wasPreviewVisible = DOCUMENTS[idx].previewVisible;
+
+      // Pastikan dokumen target aktif, terlihat untuk dicetak, dan seluruh rincian baris RAB terbuka saat dicetak
+      if (wasInactive || wasCollapsed || !wasPreviewVisible) {
+        DOCUMENTS[idx].active = true;
+        DOCUMENTS[idx].collapsed = false;
+        DOCUMENTS[idx].previewVisible = true;
+        renderApp();
+      }
+
+      const targetSheet = document.getElementById(`doc-${docId}`);
+      if (!targetSheet) return;
+
+      document.querySelectorAll(".a4-sheet").forEach(el => el.classList.remove("print-target"));
+      targetSheet.classList.add("print-target");
+
+      document.body.classList.add("printing-single-doc");
+      document.body.classList.remove("printing-only-tor", "printing-only-rab");
+      if (scope === "tor") document.body.classList.add("printing-only-tor");
+      if (scope === "rab") document.body.classList.add("printing-only-rab");
+
+      const cleanup = () => {
+        document.body.classList.remove("printing-single-doc", "printing-only-tor", "printing-only-rab");
+        targetSheet.classList.remove("print-target");
+        if (wasInactive || wasCollapsed || !wasPreviewVisible) {
+          DOCUMENTS[idx].active = !wasInactive;
+          DOCUMENTS[idx].collapsed = wasCollapsed;
+          DOCUMENTS[idx].previewVisible = wasPreviewVisible;
+          renderApp();
+        }
+        window.removeEventListener("afterprint", cleanup);
+      };
+
+      window.addEventListener("afterprint", cleanup);
+
+      setTimeout(() => {
+        window.print();
+        setTimeout(cleanup, 400);
+      }, 120);
+    }
+
+    function printPdf() {
+      showToast("Silakan klik tombol Cetak pada baris Kode Output yang diinginkan.");
+    }
+
+    // Inisialisasi tampilan awal
+    renderApp();
+  </script>
+</body>
+</html>
